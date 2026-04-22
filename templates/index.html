@@ -1,0 +1,706 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Store Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        :root {
+            --bg: #050816;
+            --panel: rgba(15, 23, 42, 0.82);
+            --panel-border: rgba(148, 163, 184, 0.18);
+            --text: #e2e8f0;
+            --muted: rgba(226, 232, 240, 0.64);
+            --accent: #38bdf8;
+            --accent-2: #34d399;
+            --danger: #f87171;
+            --warning: #fbbf24;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 30%),
+                radial-gradient(circle at top right, rgba(52, 211, 153, 0.12), transparent 24%),
+                linear-gradient(180deg, #020617 0%, #050816 55%, #0f172a 100%);
+        }
+        .navbar {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .brand {
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: var(--muted);
+            font-size: 0.84rem;
+        }
+        .role-pill {
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.22);
+            color: #7dd3fc;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .shell{
+    width:95%;
+    max-width:1600px;
+    margin:28px auto 42px;
+}
+
+main.shell{
+    width:100%;
+}
+
+.panel-card{
+    width:100%;
+    overflow-x:auto;
+}
+
+.table-wrap{
+    width:100%;
+    overflow-x:auto;
+}
+
+table{
+    min-width:1000px;
+}
+        .hero {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(52, 211, 153, 0.12));
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 22px 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.24);
+        }
+        .hero h1 {
+            font-weight: 900;
+            margin: 0 0 8px;
+            font-size: clamp(1.5rem, 3vw, 2.4rem);
+        }
+        .hero p { margin: 0; color: var(--muted); }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .stat-card, .panel-card {
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        .stat-card {
+            padding: 18px;
+        }
+        .stat-num {
+            font-size: 1.9rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        .stat-label { color: var(--muted); font-size: 0.86rem; }
+        .panel-card { padding: 20px; margin-bottom: 20px; }
+        .panel-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #fff;
+            border-radius: 12px;
+            padding: 11px 14px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255,255,255,0.08);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56,189,248,0.18);
+            color: #fff;
+        }
+        .form-label { color: rgba(226, 232, 240, 0.78); font-weight: 600; }
+        .btn-action {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-weight: 700;
+        }
+        .btn-primary-strong {
+            background: linear-gradient(135deg, #0284c7, #06b6d4);
+            color: #fff;
+        }
+        .btn-secondary-soft {
+            background: rgba(255,255,255,0.08);
+            color: #e2e8f0;
+        }
+        .btn-danger-soft {
+            background: rgba(248,113,113,0.12);
+            color: #fca5a5;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        table { margin: 0; color: var(--text) !important; }
+        thead th {
+            background: rgba(255,255,255,0.04) !important;
+            color: rgba(226,232,240,0.72) !important;
+            font-size: 0.76rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+            padding: 14px 16px !important;
+        }
+        tbody td {
+            background: transparent !important;
+            border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+            padding: 14px 16px !important;
+            vertical-align: middle;
+        }
+        tbody tr:hover td { background: rgba(255,255,255,0.02) !important; }
+        .badge-soft {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            background: rgba(56,189,248,0.12);
+            color: #7dd3fc;
+            border: 1px solid rgba(56,189,248,0.18);
+        }
+        .price-badge {
+            background: rgba(52,211,153,0.12);
+            color: #86efac;
+            border-color: rgba(52,211,153,0.2);
+        }
+        .empty {
+            padding: 44px 16px;
+            text-align: center;
+            color: var(--muted);
+        }
+        .empty .icon { font-size: 2.8rem; margin-bottom: 10px; }
+        .alert-inline {
+            display: none;
+            margin-top: 8px;
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+        .hidden { display: none !important; }
+        .small-muted { color: var(--muted); font-size: 0.88rem; }
+        @media (max-width: 992px) {
+            .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+@media (max-width:768px){
+
+.shell{
+width:100%;
+padding-left:12px;
+padding-right:12px;
+}
+
+.hero{
+padding:18px;
+}
+
+.table{
+font-size:14px;
+}
+
+.btn-action{
+width:100%;
+}
+
+}
+        #usersBody tr{
+background:#1e293b !important;
+}
+
+#usersBody tr:nth-child(even){
+background:#334155 !important;
+}
+
+#usersBody td{
+color:white !important;
+font-weight:600;
+}
+
+#usersBody select{
+background:white !important;
+color:#111827 !important;
+font-weight:bold;
+border:1px solid #94a3b8;
+}
+
+#usersBody input{
+background:white !important;
+color:#111827 !important;
+border:1px solid #94a3b8;
+}
+
+#usersBody button{
+white-space:nowrap;
+}
+
+#usersBody tr:hover td{
+background:#475569 !important;
+}
+
+.perm-box{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+align-items:center;
+}
+
+.perm-badge{
+display:inline-block;
+padding:6px 12px;
+border-radius:20px;
+font-size:13px;
+font-weight:700;
+color:white;
+}
+
+
+.perm-badge:nth-child(1){
+background:#10b981;
+}
+
+.perm-badge:nth-child(2){
+background:#3b82f6;
+}
+
+.perm-badge:nth-child(3){
+background:#f59e0b;
+}
+
+.perm-badge:nth-child(4){
+background:#ef4444;
+}
+
+.perm-badge:nth-child(5){
+background:#8b5cf6;
+}
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid shell d-flex justify-content-between align-items-center py-2">
+            <div>
+                <div class="brand h4 mb-1">Secure Store Dashboard</div>
+                <div class="small-muted">Network security project with authentication, RBAC, and user permissions management.</div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+                <span class="pill">User: <strong id="navUsername"></strong></span>
+                <span class="pill role-pill" id="navRole"></span>
+                <button class="btn-action btn-secondary-soft" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="shell">
+        <section class="hero">
+            <h1>Protected store management with secure login and role-based access</h1>
+            <p>Passwords are salted and hashed with bcrypt, sessions are issued with JWT, and admin users can manage roles and permissions.</p>
+        </section>
+
+        <section class="stat-grid">
+            <div class="stat-card"><div class="stat-num" id="totalProducts">0</div><div class="stat-label">Visible Products</div></div>
+            <div class="stat-card"><div class="stat-num" id="totalValue">$0</div><div class="stat-label">Total Value</div></div>
+            <div class="stat-card"><div class="stat-num" id="totalCategories">0</div><div class="stat-label">Categories</div></div>
+            <div class="stat-card"><div class="stat-num" id="userCount">0</div><div class="stat-label">Managed Users</div></div>
+        </section>
+
+        <section class="panel-card" id="productPanel">
+            <div class="panel-title">Product Workspace</div>
+            <div id="productNotice" class="alert alert-warning alert-inline"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Product Name *</label>
+                    <input type="text" id="productNameInput" class="form-control" placeholder="Example: Apple">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Category</label>
+                    <input type="text" id="productCategoryInput" class="form-control" placeholder="Example: Electronics">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Price</label>
+                    <input type="number" id="productPriceInput" class="form-control" min="0" step="0.01" placeholder="0.00">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Description</label>
+                    <input type="text" id="productDescriptionInput" class="form-control" placeholder="Short description">
+                </div>
+                <div class="col-12 d-flex gap-2 flex-wrap">
+                    <button class="btn-action btn-primary-strong" id="mainBtn" onclick="submitProduct()">Add Product</button>
+                    <button class="btn-action btn-secondary-soft" onclick="clearForm()">Clear</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <div class="panel-title mb-1">Products</div>
+                    <div class="small-muted">Access depends on your role and permissions.</div>
+                </div>
+                <input type="text" class="form-control" id="searchInput" style="max-width: 320px;" placeholder="Search products..." oninput="filterProducts(this.value)">
+            </div>
+            <div class="table-wrap">
+                <table class="table table-borderless mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Description</th>
+                            <th>Owner</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel-card hidden" id="adminPanel">
+            <div class="panel-title">User Permissions Management</div>
+            <div class="small-muted mb-3">Admins can change roles and grant extra permissions.</div>
+            <div class="table-wrap">
+                <table class="table table-borderless mb-0">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Extra Permissions</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        const appState = {
+            user: null,
+            permissions: new Set(),
+            products: [],
+            users: [],
+            editingProductId: null,
+        };
+
+        function authHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            };
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            localStorage.removeItem('role');
+            localStorage.removeItem('permissions');
+            window.location.href = '/login';
+        }
+
+        function showNotice(message, kind = 'warning') {
+            const el = document.getElementById('productNotice');
+            el.textContent = message;
+            el.className = `alert alert-${kind} alert-inline`;
+            el.style.display = 'block';
+            setTimeout(() => {
+                el.style.display = 'none';
+            }, 3500);
+        }
+
+        function can(permission) {
+            return appState.permissions.has(permission);
+        }
+
+        async function loadMe() {
+            const response = await fetch('/api/me', { headers: authHeaders() });
+            if (response.status === 401) {
+                logout();
+                return false;
+            }
+            const data = await response.json();
+            appState.user = data.user;
+            appState.permissions = new Set(data.permissions || []);
+
+            document.getElementById('navUsername').textContent = appState.user.username;
+            document.getElementById('navRole').textContent = appState.user.role;
+            localStorage.setItem('username', appState.user.username);
+            localStorage.setItem('role', appState.user.role);
+            localStorage.setItem('permissions', JSON.stringify([...appState.permissions]));
+
+            const panel = document.getElementById('adminPanel');
+            if (can('manage_users')) {
+                panel.classList.remove('hidden');
+            }
+
+            if (!can('create_product')) {
+                document.getElementById('productPanel').querySelectorAll('input, button').forEach(el => {
+                    if (el.id === 'searchInput') return;
+                    el.disabled = true;
+                });
+                showNotice('Your role does not allow creating products, but you can still view assigned data.', 'info');
+            }
+            return true;
+        }
+
+        async function loadProducts() {
+            const response = await fetch('/api/products', { headers: authHeaders() });
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+            appState.products = await response.json();
+            renderProducts(appState.products);
+            updateStats();
+        }
+
+        async function loadUsers() {
+            if (!can('manage_users')) return;
+            const response = await fetch('/api/users', { headers: authHeaders() });
+            if (response.status === 403) return;
+            appState.users = await response.json();
+            renderUsers();
+            document.getElementById('userCount').textContent = appState.users.length;
+        }
+
+        function updateStats() {
+            document.getElementById('totalProducts').textContent = appState.products.length;
+            const totalValue = appState.products.reduce((sum, item) => sum + Number(item.price || 0), 0);
+            document.getElementById('totalValue').textContent = '$' + totalValue.toFixed(0);
+            document.getElementById('totalCategories').textContent = new Set(appState.products.filter(p => p.category).map(p => p.category)).size;
+            if (!can('manage_users')) {
+                document.getElementById('userCount').textContent = 'N/A';
+            }
+        }
+
+        function renderProducts(products) {
+            const tbody = document.getElementById('productsBody');
+            if (!products.length) {
+                tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="icon">📦</div><div>No products available.</div></div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = products.map((item, index) => {
+                const canEdit = can('edit_product') && (item.user_id === appState.user.id || can('view_all_products'));
+                const canDelete = can('delete_product') && (item.user_id === appState.user.id || can('view_all_products'));
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${escapeHtml(item.name)}</strong></td>
+                        <td><span class="badge-soft">${escapeHtml(item.category || '—')}</span></td>
+                        <td><span class="badge-soft price-badge">$${Number(item.price || 0).toFixed(2)}</span></td>
+                        <td>${escapeHtml(item.description || '—')}</td>
+                        <td>${escapeHtml(item.owner_username || '—')}</td>
+                        <td>
+                            ${canEdit ? `<button class="btn-action btn-secondary-soft me-2" onclick="startEdit(${item.id})">Edit</button>` : ''}
+                            ${canDelete ? `<button class="btn-action btn-danger-soft" onclick="deleteProduct(${item.id})">Delete</button>` : ''}
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function renderUsers() {
+            const tbody = document.getElementById('usersBody');
+            tbody.innerHTML = appState.users.map(user => {
+                const roleOptions = ['admin', 'manager', 'staff']
+                    .map(role => `<option value="${role}" ${user.role === role ? 'selected' : ''}>${role}</option>`)
+                    .join('');
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(user.username)}</strong></td>
+                        <td>
+                            <select class="form-select form-select-sm" id="role-${user.id}">${roleOptions}</select>
+                        </td>
+                        <td>
+<div class="perm-box">
+
+${(user.permissions || []).map(p=>`
+<span class="perm-badge">
+${p}
+</span>
+`).join('')}
+
+<input
+class="form-control form-control-sm mt-2"
+id="perms-${user.id}"
+value="${escapeAttr((user.permissions || []).join(', '))}"
+placeholder="add permissions comma separated">
+
+</div>
+</td>
+                        <td>
+                            <button class="btn-action btn-primary-strong btn-sm" onclick="saveUserRole(${user.id})">Save</button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        function escapeAttr(text) {
+            return escapeHtml(text).replaceAll('`', '&#96;');
+        }
+
+        async function submitProduct() {
+            if (!can('create_product')) {
+                showNotice('You do not have permission to create products.', 'danger');
+                return;
+            }
+
+            const data = {
+                name: document.getElementById('productNameInput').value.trim(),
+                category: document.getElementById('productCategoryInput').value.trim(),
+                price: parseFloat(document.getElementById('productPriceInput').value) || 0,
+                description: document.getElementById('productDescriptionInput').value.trim(),
+            };
+
+            if (!data.name) {
+                showNotice('Product name is required.', 'danger');
+                return;
+            }
+
+            const method = appState.editingProductId ? 'PUT' : 'POST';
+            const url = appState.editingProductId ? `/api/products/${appState.editingProductId}` : '/api/products';
+
+            const response = await fetch(url, {
+                method,
+                headers: authHeaders(),
+                body: JSON.stringify(data),
+            });
+
+            if (response.status === 403) {
+                showNotice('Permission denied for this action.', 'danger');
+                return;
+            }
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+            if (!response.ok) {
+                const err = await response.json();
+                showNotice(err.error || 'Unable to save product.', 'danger');
+                return;
+            }
+
+            showNotice(appState.editingProductId ? 'Product updated successfully.' : 'Product added successfully.', 'success');
+            clearForm();
+            loadProducts();
+        }
+
+        function startEdit(id) {
+            const item = appState.products.find(p => p.id === id);
+            if (!item) return;
+            document.getElementById('productNameInput').value = item.name || '';
+            document.getElementById('productCategoryInput').value = item.category || '';
+            document.getElementById('productPriceInput').value = item.price || '';
+            document.getElementById('productDescriptionInput').value = item.description || '';
+            appState.editingProductId = id;
+            document.getElementById('mainBtn').textContent = 'Update Product';
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Delete this product?')) return;
+            const response = await fetch(`/api/products/${id}`, {
+                method: 'DELETE',
+                headers: authHeaders(),
+            });
+            if (response.status === 403) {
+                showNotice('Permission denied for this action.', 'danger');
+                return;
+            }
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+            if (!response.ok) {
+                const err = await response.json();
+                showNotice(err.error || 'Unable to delete product.', 'danger');
+                return;
+            }
+            showNotice('Product deleted successfully.', 'success');
+            loadProducts();
+        }
+
+        async function saveUserRole(userId) {
+            const role = document.getElementById(`role-${userId}`).value;
+            const permissions = document.getElementById(`perms-${userId}`).value
+                .split(',')
+                .map(x => x.trim())
+                .filter(Boolean);
+
+            const response = await fetch(`/api/users/${userId}/role`, {
+                method: 'PUT',
+                headers: authHeaders(),
+                body: JSON.stringify({ role, permissions }),
+            });
+
+            if (!response.ok) {
+                const err = await response.json();
+                showNotice(err.error || 'Unable to update user role.', 'danger');
+                return;
+            }
+
+            showNotice('User role updated successfully.', 'success');
+            loadUsers();
+        }
+
+        function filterProducts(term) {
+            const filtered = appState.products.filter(item =>
+                (item.name || '').toLowerCase().includes(term.toLowerCase()) ||
+                (item.category || '').toLowerCase().includes(term.toLowerCase())
+            );
+            renderProducts(filtered);
+        }
+
+        function clearForm() {
+            ['productNameInput', 'productCategoryInput', 'productPriceInput', 'productDescriptionInput']
+                .forEach(id => document.getElementById(id).value = '');
+            appState.editingProductId = null;
+            document.getElementById('mainBtn').textContent = 'Add Product';
+        }
+
+        async function init() {
+            const ok = await loadMe();
+            if (!ok) return;
+            await loadProducts();
+            await loadUsers();
+        }
+
+        init();
+    </script>
+</body>
+</html>
